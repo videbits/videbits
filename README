@@ -1,0 +1,97 @@
+# VideBits
+
+**AI-powered video and content search platform**
+
+VideBits is a full-stack platform for intelligent video discovery — combining semantic search, streaming availability, and AI-driven metadata enrichment to make large video libraries genuinely searchable.
+
+---
+
+## The Problem
+
+Traditional video platforms rely on exact-match keyword search. VideBits treats video content as a first-class data problem — enriching, indexing, and querying it semantically so users can find what they're looking for even when they don't know exactly what to search for.
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                        React Frontend                    │
+│           (Search UI · Results · Availability)          │
+└───────────────────────┬─────────────────────────────────┘
+                        │ REST / WebSocket
+┌───────────────────────▼─────────────────────────────────┐
+│                    FastAPI Backend                       │
+│                                                         │
+│  ┌─────────────┐  ┌──────────────┐  ┌───────────────┐  │
+│  │ Search API  │  │  Enrichment  │  │  Availability │  │
+│  │             │  │   Pipeline   │  │   (TMDB API)  │  │
+│  └──────┬──────┘  └──────┬───────┘  └───────┬───────┘  │
+│         │                │                  │           │
+│  ┌──────▼────────────────▼──────────────────▼───────┐  │
+│  │              PostgreSQL                           │  │
+│  │   Full-text search · Vector embeddings ·         │  │
+│  │   Streaming availability · Metadata store        │  │
+│  └───────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+                        │
+┌───────────────────────▼─────────────────────────────────┐
+│                  AWS EKS (Kubernetes)                    │
+│         Containerised deployment · Auto-scaling         │
+└─────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React · TypeScript |
+| Backend | FastAPI (Python) |
+| Database | PostgreSQL (full-text search + pgvector) |
+| AI/ML | OpenAI embeddings · LLM metadata enrichment |
+| Streaming data | TMDB Watch Provider API |
+| Infrastructure | AWS EKS · Docker · Kubernetes |
+| Observability | Grafana · Loki · Tempo · Mimir · OpenTelemetry · Grafana Beyla (eBPF) |
+| CI/CD | GitHub Actions |
+
+---
+
+## Observability
+
+VideBits uses a full Grafana LGTM stack for platform observability:
+
+- **Metrics** — Prometheus + Mimir for long-term storage, custom SLOs tracking search latency and API availability
+- **Logs** — Loki with structured JSON logging throughout the FastAPI application
+- **Traces** — Tempo with OpenTelemetry auto-instrumentation across all services
+- **eBPF** — Grafana Beyla for zero-code instrumentation at the infrastructure layer
+- **Dashboards** — Grafana panels tracking p50/p95/p99 search latency, enrichment pipeline throughput, and streaming availability cache hit rates
+
+---
+
+## Key Features
+
+- **Semantic search** — query video content by concept, theme, or description rather than exact title match
+- **Streaming availability** — real-time lookup of where content can be watched across major platforms (Netflix, Prime, Disney+, etc.) via TMDB Watch Provider API
+- **AI metadata enrichment** — automated tagging, summarisation, and classification pipeline
+- **Full-text search** — PostgreSQL native FTS with ranking and relevance tuning
+- **Self-service API** — clean REST API enabling third-party integrations
+
+---
+
+## Status
+
+Active development. Core search and availability features are production-ready. AI enrichment pipeline in active iteration.
+
+---
+
+## Licence
+
+Copyright © 2024 VideBits Labs. All rights reserved.
+
+This repository contains architectural documentation only. Source code is proprietary and not included.
+
+---
+
+*Built by [Duncan Parker](https://linkedin.com/in/duncanparker) · [github.com/0basement](https://github.com/0basement)*
